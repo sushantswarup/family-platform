@@ -58,7 +58,7 @@
             <div class="person-illustration"><div class="sun"></div><div class="person-head"></div><div class="person-body"></div><div class="heart">♥</div></div>
             <div class="help-card">
               <div><span class="mini-label">NEED HELP WITH</span><strong>Hospital companion</strong><small>Available near you</small></div>
-              <button onclick="openModal('request')">Request <span>→</span></button>
+              <button onclick="requestModal('')">Request <span>→</span></button>
             </div>
           </div>
           <div class="floating-card float-one"><span class="float-icon">✓</span><div><strong>Verified helper</strong><small>ID & background checked</small></div></div>
@@ -73,12 +73,13 @@
       <div class="container">
         <div class="section-heading"><div><span class="section-kicker">WHAT WE CAN DO</span><h2>A helping hand,<br><em>whenever you need one.</em></h2></div><p>From everyday errands to moments that need extra care, Family connects you with a trusted person who can be there.</p></div>
         <div class="service-grid">
-          <article class="service-card featured"><div class="service-icon">🏥</div><h3>Hospital companion</h3><p>Someone to accompany your loved one, help with check-ins, and stay by their side.</p><button onclick="openModal('request')">Get help <span>→</span></button></article>
-          <article class="service-card"><div class="service-icon">🧓</div><h3>Elderly assistance</h3><p>Friendly support for appointments, walks, errands, and everyday needs.</p><button onclick="openModal('request')">Explore <span>→</span></button></article>
-          <article class="service-card"><div class="service-icon">💊</div><h3>Medicine & errands</h3><p>Pickup and delivery for medicines, groceries, documents, and essentials.</p><button onclick="openModal('request')">Explore <span>→</span></button></article>
-          <article class="service-card"><div class="service-icon">🚗</div><h3>Ride & driver help</h3><p>Get help getting somewhere safely when you or your family can't drive.</p><button onclick="openModal('request')">Explore <span>→</span></button></article>
-          <article class="service-card"><div class="service-icon">🏠</div><h3>Home assistance</h3><p>Small tasks, visits, check-ins, and practical support around the home.</p><button onclick="openModal('request')">Explore <span>→</span></button></article>
-          <article class="service-card"><div class="service-icon">🤝</div><h3>Just be there</h3><p>Sometimes the most important thing is having a kind, reliable person nearby.</p><button onclick="openModal('request')">Explore <span>→</span></button></article>
+          <article class="service-card featured"><div class="service-icon">🏥</div><h3>Hospital companion</h3><p>Someone to accompany your loved one, help with check-ins, and stay by their side.</p><button onclick="requestModal('Hospital companion')">Get help <span>→</span></button></article>
+          <article class="service-card"><div class="service-icon">🧓</div><h3>Elderly assistance</h3><p>Friendly support for appointments, walks, errands, and everyday needs.</p><button onclick="requestModal('Elderly assistance')">Explore <span>→</span></button></article>
+          <article class="service-card"><div class="service-icon">💊</div><h3>Medicine & errands</h3><p>Pickup and delivery for medicines, groceries, documents, and essentials.</p><button onclick="requestModal('Medicine & errands')">Explore <span>→</span></button></article>
+          <article class="service-card"><div class="service-icon">🚗</div><h3>Ride & driver help</h3><p>Get help getting somewhere safely when you or your family can't drive.</p><button onclick="requestModal('Ride & driver help')">Explore <span>→</span></button></article>
+          <article class="service-card"><div class="service-icon">🏠</div><h3>Home assistance</h3><p>Small tasks, visits, check-ins, and practical support around the home.</p><button onclick="requestModal('Home assistance')">Explore <span>→</span></button></article>
+          <article class="service-card"><div class="service-icon">🤝</div><h3>Just be there</h3><p>Sometimes the most important thing is having a kind, reliable person nearby.</p><button onclick="requestModal('Just be there')">Explore <span>→</span></button></article>
+          <article class="service-card"><div class="service-icon">✈️</div><h3>Airport assistance</h3><p>Reliable help with check-in, baggage, airport navigation, boarding, and supporting your loved ones.</p><button onclick="requestModal('Airport assistance')">Explore <span>→</span></button></article>
         </div>
       </div>
     </section>
@@ -111,6 +112,6 @@
   <footer><div class="container footer-grid"><div><div class="footer-brand">FAMILY</div><p>A friend in need.</p></div><div><h4>Family</h4><a href="#services">Services</a><a href="#how">How it works</a><a href="#trust">Trust & Safety</a></div><div><h4>Get involved</h4><a href="#" onclick="openModal('signup');return false">Need help?</a><a href="#" onclick="openModal('signup');return false">Become a helper</a><a href="#">Partner with us</a></div><div><h4>Contact</h4><a href="mailto:hello@family.help">hello@family.help</a><span>India</span></div></div><div class="container footer-bottom"><span>© 2026 Family. A friend in need.</span><span>Made with care.</span></div></footer>
 
   <div class="modal" id="modal" onclick="closeModal(event)"><div class="modal-box" onclick="event.stopPropagation()"><button class="close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
-  <script src="script.js"></script><script src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

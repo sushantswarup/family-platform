@@ -37,4 +37,49 @@ const API='/api';let token=localStorage.getItem('family_token'),me=null,currentS
   `);
 }
 
-async function requestHelp(){let pos={};try{pos=await new Promise(res=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>res({})):res({}))}catch{}try{const b=await api('/bookings',{method:'POST',body:JSON.stringify({service:currentService,address:$('#requestAddress').value,scheduled_at:$('#requestTime').value,description:$('#requestDescription').value,duration_hours:Number(document.querySelector('input[name="duration"]:checked')?.value||1),...pos})});closeModal();alert('Request #'+b.id+' created.');openDashboard()}catch(e){alert(e.message)}}async function openDashboard(){const bs=await api('/bookings');openModalRaw(`<span class="section-kicker">YOUR FAMILY</span><h2>Dashboard</h2><div class="dash-actions"><button class="btn btn-primary" onclick="requestModal()">+ New request</button></div><div class="booking-list">${bs.length?bs.map(b=>`<div class="booking"><div><strong>#${b.id} · ${b.service}</strong><small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''} · ${b.address||'Location shared when requested'}</small></div><span class="pill">${b.status}</span></div>`).join(''):'<p>No requests yet. Start by asking for help.</p>'}</div>`)}window.openModal=t=>t==='login'?authModal('login'):t==='signup'?authModal('signup'):requestModal();window.closeModal=closeModal;window.openDashboard=openDashboard;window.logout=logout;window.authModal=authModal;window.requestModal=requestModal;window.register=register;window.login=login;window.requestHelp=requestHelp;window.toggleMenu=()=>document.querySelector('#mobileMenu')?.classList.toggle('open');window.scrollToSection=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'});loadMe();
+async function requestHelp(){let pos={};try{pos=await new Promise(res=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>res({})):res({}))}catch{}try{const b=await api('/bookings',{method:'POST',body:JSON.stringify({service:currentService,address:$('#requestAddress').value,scheduled_at:$('#requestTime').value,description:$('#requestDescription').value,duration_hours:Number(document.querySelector('input[name="duration"]:checked')?.value||1),...pos})});closeModal();alert('Request #'+b.id+' created.');openDashboard()}catch(e){alert(e.message)}}async function openDashboard(){
+  if(me?.role==='helper') return openHelperDashboard();
+
+  const bs=await api('/bookings');
+  openModalRaw(`<span class="section-kicker">YOUR FAMLLY</span><h2>Dashboard</h2>
+  <div class="dash-actions"><button class="btn btn-primary" onclick="requestModal()">+ New request</button></div>
+  <div class="booking-list">${bs.length?bs.map(b=>`<div class="booking">
+    <div><strong>#${b.id} · ${b.service}</strong>
+    <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''} · ${b.address||'Location shared when requested'}</small></div>
+    <span class="pill">${b.status}</span>
+  </div>`).join(''):'<p>No requests yet. Start by asking for help.</p>'}</div>`)
+}
+
+async function openHelperDashboard(){
+  const bs=await api('/bookings');
+  const pending=bs.filter(b=>b.status==='pending'&&!b.helper_id);
+
+  openModalRaw(`<span class="section-kicker">HELPER DASHBOARD</span><h2>Available requests</h2>
+  <div class="booking-list">${pending.length?pending.map(b=>`<div class="booking">
+    <div>
+      <strong>#${b.id} · ${b.service}</strong>
+      <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''}</small>
+      <small>${b.address||'Location not provided'}</small>
+      <small>${b.description||'No additional notes'}</small>
+    </div>
+    <button class="btn btn-primary" onclick="acceptBooking(${b.id})">Accept</button>
+  </div>`).join(''):'<p>No available requests right now.</p>'}</div>`)
+}
+
+async function acceptBooking(id){
+  try{
+    await api('/bookings/'+id,{
+      method:'PATCH',
+      body:JSON.stringify({
+        helper_id:me.id,
+        status:'accepted'
+      })
+    });
+    alert('Request accepted successfully.');
+    openHelperDashboard();
+  }catch(e){
+    alert(e.message);
+  }
+}
+
+window.openModal=t=>t==='login'?authModal('login'):t==='signup'?authModal('signup'):requestModal();window.closeModal=closeModal;window.openDashboard=openDashboard;window.openHelperDashboard=openHelperDashboard;window.acceptBooking=acceptBooking;window.logout=logout;window.authModal=authModal;window.requestModal=requestModal;window.register=register;window.login=login;window.requestHelp=requestHelp;window.toggleMenu=()=>document.querySelector('#mobileMenu')?.classList.toggle('open');window.scrollToSection=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'});loadMe();

@@ -37,7 +37,47 @@ const API='/api';let token=localStorage.getItem('family_token'),me=null,currentS
   `);
 }
 
-async function requestHelp(){let pos={};try{pos=await new Promise(res=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>res({})):res({}))}catch{}try{const b=await api('/bookings',{method:'POST',body:JSON.stringify({service:currentService,address:$('#requestAddress').value,scheduled_at:$('#requestTime').value,description:$('#requestDescription').value,duration_hours:Number(document.querySelector('input[name="duration"]:checked')?.value||1),...pos})});closeModal();alert('Request #'+b.id+' created.');openDashboard()}catch(e){alert(e.message)}}async function openDashboard(){
+async function requestHelp(){
+  try{
+    const payload={
+      service:currentService,
+      address:$('#requestAddress').value,
+      scheduled_at:$('#requestTime').value,
+      description:$('#requestDescription').value,
+      duration_hours:Number(document.querySelector('input[name="duration"]:checked')?.value||1)
+    };
+
+    const b=await api('/bookings',{
+      method:'POST',
+      body:JSON.stringify(payload)
+    });
+
+    closeModal();
+    alert('Request #'+b.id+' created.');
+    openDashboard();
+
+    if(navigator.geolocation){
+      navigator.geolocation.getCurrentPosition(async p=>{
+        try{
+          await api('/bookings/'+b.id,{
+            method:'PATCH',
+            body:JSON.stringify({
+              lat:p.coords.latitude,
+              lng:p.coords.longitude
+            })
+          });
+        }catch(e){}
+      },()=>{},{
+        enableHighAccuracy:true,
+        timeout:10000,
+        maximumAge:60000
+      });
+    }
+  }catch(e){
+    alert(e.message);
+  }
+}
+async function openDashboard(){
   if(me?.role==='helper') return openHelperDashboard();
 
   const bs=await api('/bookings');
@@ -45,7 +85,8 @@ async function requestHelp(){let pos={};try{pos=await new Promise(res=>navigator
   <div class="dash-actions"><button class="btn btn-primary" onclick="requestModal()">+ New request</button></div>
   <div class="booking-list">${bs.length?bs.map(b=>`<div class="booking">
     <div><strong>#${b.id} · ${b.service}</strong>
-    <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''} · ${b.address||'Location shared when requested'}</small></div>
+    <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''} · ${b.address||'Location shared when requested'}</small>
+    ${b.helper_name?`<small>Helper: ${b.helper_name}</small>`:''}</div>
     <span class="pill">${b.status}</span>
   </div>`).join(''):'<p>No requests yet. Start by asking for help.</p>'}</div>`)
 }

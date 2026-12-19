@@ -2,3 +2,25 @@
 @media(max-width:900px){.nav-links{display:none}.menu{display:block}.nav-actions{display:none}.mobile-menu{padding:14px 20px 20px;gap:14px;flex-direction:column}.mobile-menu.show{display:flex}.hero-grid,.trust-grid,.cta-inner,.section-heading{grid-template-columns:1fr}.hero{padding-top:55px}.hero-card-wrap{margin-top:15px}.service-grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:1fr;gap:30px}.step-line{display:none}.section{padding:75px 0}.trust-grid{gap:35px}.trust-copy{order:-1}.footer-grid{grid-template-columns:1fr 1fr}.ticker-inner{overflow:hidden;white-space:nowrap}.quote blockquote{font-size:27px}.cta h2,.section-heading h2,.center-heading h2,.trust-copy h2{font-size:38px}}
 @media(max-width:580px){.container{width:min(100% - 28px,1160px)}.hero h1{font-size:43px}.hero-text{font-size:16px}.hero-buttons{flex-direction:column;align-items:stretch}.hero-card-wrap{height:470px}.float-one{left:-3px;top:45px}.float-two{right:-3px;bottom:40px}.hero-card{height:410px}.service-grid{grid-template-columns:1fr}.section-heading{gap:15px}.trust-visual{height:340px}.trust-circle{width:220px;height:220px}.badge-a{left:0}.badge-b{right:0}.footer-grid{grid-template-columns:1fr 1fr;gap:25px}.footer-grid>div:first-child{grid-column:1/-1}.footer-bottom{gap:10px;flex-direction:column}.ticker-inner{justify-content:flex-start;gap:16px}.brand img{width:98px}}
 .form-grid{display:grid;gap:12px;margin-top:18px}.form-grid input,.form-grid select,.form-grid textarea{width:100%;padding:14px 15px;border:1px solid #dce7e0;border-radius:12px;font:inherit;background:#fff}.form-grid textarea{min-height:110px;resize:vertical}.welcome{font-weight:700;color:#176b4f}.booking-list{display:grid;gap:10px;margin-top:18px}.booking{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:16px;border:1px solid #e3ece7;border-radius:14px;background:#fbfdfc}.booking small{display:block;color:#6d7b74;margin-top:5px}.pill{padding:6px 10px;border-radius:999px;background:#eaf6f0;color:#176b4f;font-size:12px;font-weight:800;text-transform:capitalize}.dash-actions{display:flex;justify-content:flex-end;margin-top:10px}
+
+.famlly-team-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.famlly-team-image {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  border-radius: 24px;
+  object-fit: cover;
+  box-shadow: 0 24px 60px rgba(0,0,0,.14);
+}
+
+@media (max-width: 900px) {
+  .famlly-team-image {
+    max-width: 520px;
+  }
+}

@@ -86,25 +86,51 @@ async function openDashboard(){
   <div class="booking-list">${bs.length?bs.map(b=>`<div class="booking">
     <div><strong>#${b.id} · ${b.service}</strong>
     <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''} · ${b.address||'Location shared when requested'}</small>
-    ${b.helper_name?`<small>Helper: ${b.helper_name}</small>`:''}</div>
+    ${b.helper_name?`<small>Helper: ${b.helper_name}</small>`:''}${b.status==='accepted'&&b.helper_id?`<button class="btn btn-primary" onclick="openChat(${b.id})">💬 Chat with Helper</button>`:''}</div>
     <span class="pill">${b.status}</span>
   </div>`).join(''):'<p>No requests yet. Start by asking for help.</p>'}</div>`)
 }
 
 async function openHelperDashboard(){
   const bs=await api('/bookings');
-  const pending=bs.filter(b=>b.status==='pending'&&!b.helper_id);
+  const available=bs.filter(b=>b.status==='pending'&&!b.helper_id);
+  const mine=bs.filter(b=>b.helper_id===me.id);
 
-  openModalRaw(`<span class="section-kicker">HELPER DASHBOARD</span><h2>Available requests</h2>
-  <div class="booking-list">${pending.length?pending.map(b=>`<div class="booking">
-    <div>
-      <strong>#${b.id} · ${b.service}</strong>
-      <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''}</small>
-      <small>${b.address||'Location not provided'}</small>
-      <small>${b.description||'No additional notes'}</small>
+  openModalRaw(`
+    <span class="section-kicker">HELPER DASHBOARD</span>
+    <h2>Helper Dashboard</h2>
+
+    <h3 style="margin-top:24px;">Available Requests</h3>
+    <div class="booking-list">
+      ${available.length?available.map(b=>`
+        <div class="booking">
+          <div>
+            <strong>#${b.id} · ${b.service}</strong>
+            <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''}</small>
+            <small>📍 ${b.address||'Location not provided'}</small>
+            <small>📝 ${b.description||'No additional notes'}</small>
+          </div>
+          <button class="btn btn-primary" onclick="acceptBooking(${b.id})">Accept</button>
+        </div>
+      `).join(''):'<p>No available requests right now.</p>'}
     </div>
-    <button class="btn btn-primary" onclick="acceptBooking(${b.id})">Accept</button>
-  </div>`).join(''):'<p>No available requests right now.</p>'}</div>`)
+
+    <h3 style="margin-top:32px;">My Accepted Requests</h3>
+    <div class="booking-list">
+      ${mine.length?mine.map(b=>`
+        <div class="booking">
+          <div>
+            <strong>#${b.id} · ${b.service}</strong>
+            <small>${b.scheduled_at||'Flexible timing'} · ${b.duration_hours||1} Hour${(b.duration_hours||1)>1?'s':''}</small>
+            <small>📍 ${b.address||'Location not provided'}</small>
+            <small>👤 Customer: ${b.customer_name||'Customer'}</small>
+            <span class="pill">${b.status}</span>
+          </div>
+          <button class="btn btn-primary" onclick="openChat(${b.id})">💬 Chat with Customer</button>
+        </div>
+      `).join(''):'<p>You have not accepted any requests yet.</p>'}
+    </div>
+  `);
 }
 
 async function acceptBooking(id){
@@ -121,6 +147,48 @@ async function acceptBooking(id){
   }catch(e){
     alert(e.message);
   }
+}
+
+
+async function openChat(bookingId){
+  const messages=await api('/bookings/'+bookingId+'/messages');
+  openModalRaw(`<span class="section-kicker">FAMLLY CHAT</span>
+    <h2>Chat</h2>
+    <div id="chatMessages" style="max-height:320px;overflow-y:auto;margin:16px 0;">
+      ${messages.length?messages.map(m=>`<div style="margin:8px 0;"><strong>${m.sender_name}</strong><br>${m.message}</div>`).join(''):'<p>No messages yet. Say hello 👋</p>'}
+    </div>
+    <form id="chatForm" onsubmit="sendChatMessage(event,${bookingId})" style="display:flex;gap:8px;">
+      <input id="chatInput" placeholder="Type a message..." required style="flex:1;">
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>`);
+
+  if(window.chatSocket) window.chatSocket.disconnect();
+  window.chatSocket=io();
+  window.chatSocket.emit('join_booking',bookingId);
+
+  window.chatSocket.on('message:new',m=>{
+    if(Number(m.booking_id)!==Number(bookingId))return;
+    const box=document.querySelector('#chatMessages');
+    if(!box)return;
+    if(box.innerText.includes('No messages yet'))box.innerHTML='';
+    box.insertAdjacentHTML('beforeend',`<div style="margin:8px 0;"><strong>${m.sender_name}</strong><br>${m.message}</div>`);
+    box.scrollTop=box.scrollHeight;
+  });
+}
+
+async function sendChatMessage(e,bookingId){
+  e.preventDefault();
+  const input=document.querySelector('#chatInput');
+  const message=input.value.trim();
+  if(!message)return;
+
+  window.chatSocket.emit('send_message',{
+    token,
+    booking_id:bookingId,
+    message
+  });
+
+  input.value='';
 }
 
 window.openModal=t=>t==='login'?authModal('login'):t==='signup'?authModal('signup'):requestModal();window.closeModal=closeModal;window.openDashboard=openDashboard;window.openHelperDashboard=openHelperDashboard;window.acceptBooking=acceptBooking;window.logout=logout;window.authModal=authModal;window.requestModal=requestModal;window.register=register;window.login=login;window.requestHelp=requestHelp;window.toggleMenu=()=>document.querySelector('#mobileMenu')?.classList.toggle('open');window.scrollToSection=id=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'});loadMe();
